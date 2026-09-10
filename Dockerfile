@@ -2,11 +2,6 @@
 FROM ubuntu:22.04
 USER root
 
-# Copy usb hub script from Jenkins' container
-COPY --from=gsg-jenkins /startup/hubs.py /startup/hubs.py
-COPY --from=gsg-jenkins /startup/.hubs /startup/.hubs
-RUN ln -s /startup/hubs.py /usr/local/bin/hubs
-
 # Override interactive installations and install software dependencies
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y \
@@ -34,6 +29,11 @@ RUN curl -L https://github.com/mvp/uhubctl/archive/refs/tags/v2.5.0.tar.gz > uhu
     && cd uhubctl-2.5.0 \
     && make \
     && make install
+
+# Copy usb hub tool from Jenkins' controller container and install it
+COPY --from=gsg-jenkins /startup/hubs.py /startup/hubs.py
+COPY --from=gsg-jenkins /startup/.hubs /startup/.hubs
+RUN chmod +x /startup/hubs.py && ln -s /startup/hubs.py /usr/local/bin/hubs
 
 # Inform Docker that the container is listening on port 8080 at runtime
 EXPOSE 8080
